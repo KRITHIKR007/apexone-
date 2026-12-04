@@ -2,6 +2,11 @@ import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import "./globals.css";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import ButtonFX from "@/components/ButtonFX";
+
+export const viewport = {
+  themeColor: "#ffffff",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://apexonestudio.com'),
@@ -59,8 +64,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="font-sans antialiased text-slate-900 bg-white selection:bg-indigo-500/30" suppressHydrationWarning>
+    <html lang="en" data-theme="light" suppressHydrationWarning>
+      <head>
+        {/* Apply the saved appearance before first paint so there is no flash */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('apex-theme');if(t==='dark'||t==='light'){document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;}}catch(e){}`,
+          }}
+        />
+      </head>
+      <body className="font-sans antialiased bg-canvas text-ink" suppressHydrationWarning>
+        <ButtonFX />
         <ErrorBoundary>
           {children}
         </ErrorBoundary>

@@ -1,9 +1,41 @@
 'use client';
 
 import { useState, FormEvent } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import Footer from '@/components/Footer';
-import Navigation from '@/components/Navigation';
+import SiteShell from '@/components/story/SiteShell';
+import Reveal from '@/components/story/Reveal';
+import { LOCATIONS, LocalTime } from '@/components/story/Offices';
+
+const DOORS = [
+    {
+        name: 'Founder & CEO',
+        lead: 'Krithik R.',
+        email: 'krithik@apexonestudio.com',
+        subject: 'Strategic Inquiry',
+        desc: 'Strategic partnerships & sovereign inquiries.'
+    },
+    {
+        name: 'New Business',
+        lead: 'Expansion Team',
+        email: 'info@apexonestudio.com',
+        subject: 'New Project Initiation',
+        desc: 'Initialize Growth OS & Enterprise protocols.'
+    },
+    {
+        name: 'Admission / Careers',
+        lead: 'Talent Guild',
+        email: 'apexonestudio@gmail.com',
+        subject: 'Admission Protocol 2026',
+        desc: 'Submit admission protocols for decentralized nodes.'
+    }
+];
+
+const NEXT_STEPS = [
+    ['We respond', 'Our strategic team initializes a connection within 24 operational hours.'],
+    ['We audit', 'A complimentary revenue and attribution audit. Insight-first. Pure math.'],
+    ['We deploy', 'A sovereign deployment plan, with your target ROI verified inside 90 days.']
+];
 
 export default function ContactClient() {
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,257 +74,209 @@ export default function ContactClient() {
         }
     };
 
-    const departments = [
-        {
-            name: "Founder & CEO",
-            lead: "KRITHIK",
-            email: "krithik@apexonestudio.com",
-            desc: "Strategic partnerships & sovereign inquiries."
-        },
-        {
-            name: "New Business",
-            lead: "Expansion Team",
-            email: "apexonestudio@gmail.com",
-            desc: "Initialize Growth OS & Enterprise protocols."
-        },
-        {
-            name: "Admission / Careers",
-            lead: "Talent Guild",
-            email: "apexonestudio@gmail.com",
-            desc: "Submit admission protocols for decentralized nodes."
-        }
-    ];
-
-    const quickProtocols = [
-        { label: "Reach CEO", email: "krithik@apexonestudio.com", subject: "Strategic Inquiry" },
-        { label: "New Project", email: "apexonestudio@gmail.com", subject: "New Project Initiation" },
-        { label: "Join Guild", email: "apexonestudio@gmail.com", subject: "Admission Protocol 2026" }
-    ];
-
     return (
-        <main className="bg-white min-h-screen text-slate-900 selection:bg-indigo-100 overflow-x-hidden font-sans antialiased">
-            <Navigation />
-
-            {/* Cinematic Header */}
-            <section className="pt-40 pb-20 bg-slate-50 relative overflow-hidden flex items-center min-h-[60vh]">
-                <div className="absolute inset-0 z-0">
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] bg-indigo-500/5 rounded-full blur-[120px]" />
-                </div>
-                <div className="container relative z-10 max-w-7xl px-4 mx-auto">
-                    <motion.div
-                        initial={{ opacity: 0, y: 30 }}
+        <SiteShell>
+            {/* Opening */}
+            <section className="tone-dark bg-black pt-40 md:pt-48 pb-20">
+                <div className="shell max-w-6xl">
+                    <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-sm font-semibold text-[#2997ff]">
+                        Transmission Hub
+                    </motion.p>
+                    <motion.h1
+                        initial={{ opacity: 0, y: 40 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                        transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+                        className="mt-5 text-[3.4rem] sm:text-8xl lg:text-[9rem] leading-[0.9] font-bold tracking-[-0.06em] text-[#f5f5f7]"
                     >
-                        <div className="flex items-center gap-6 mb-12">
-                            <div className="w-16 h-[2px] bg-indigo-600" />
-                            <span className="text-indigo-600 font-bold text-xs uppercase tracking-[0.8em]">Transmission Hub</span>
-                        </div>
-                        <h1 className="text-8xl md:text-[11rem] lg:text-[13rem] font-black tracking-tighter text-slate-950 leading-[0.75]">
-                            Reach <br />
-                            <span className="text-slate-200">The Core.</span>
-                        </h1>
-                        <p className="text-2xl md:text-3xl text-slate-500 mt-16 max-w-3xl font-light leading-snug">
-                            Initialize a new project, submit an admission protocol, or reach our strategic leadership directly via the sovereign hub.
-                        </p>
-                    </motion.div>
-                </div>
-            </section>
+                        Reach <span className="text-[#86868b]">The Core.</span>
+                    </motion.h1>
+                    <motion.p
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.3 }}
+                        className="mt-8 text-xl md:text-2xl text-[#86868b] max-w-2xl leading-relaxed"
+                    >
+                        Initialize a new project, submit an admission protocol, or reach our strategic leadership directly via the sovereign hub.
+                    </motion.p>
 
-            {/* Quick Action Protocol Bar */}
-            <section className="py-10 bg-slate-950 text-white overflow-hidden whitespace-nowrap border-y border-white/10">
-                <div className="flex gap-20 animate-marquee-slow">
-                    {Array.from({ length: 8 }).map((_, i) => (
-                        <div key={i} className="flex gap-24 items-center">
-                            {quickProtocols.map(proto => (
-                                <a
-                                    key={proto.label}
-                                    href={`mailto:${proto.email}?subject=${encodeURIComponent(proto.subject)}`}
-                                    className="flex items-center gap-6 hover:text-indigo-400 transition-all duration-300 group"
-                                >
-                                    <span className="w-2 h-2 rounded-full bg-indigo-500 group-hover:scale-150 transition-transform" />
-                                    <span className="text-[11px] font-bold uppercase tracking-[0.5em]">{proto.label}</span>
-                                    <span className="text-white/20 group-hover:translate-x-2 transition-transform">→</span>
-                                </a>
-                            ))}
-                        </div>
-                    ))}
-                </div>
-            </section>
-
-            <section className="py-40 relative">
-                <div className="container max-w-7xl px-4 mx-auto">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-32">
-
-                        {/* LEFT: Nodes & Logistics */}
-                        <div className="lg:col-span-5 space-y-24">
-
-                            {/* Detailed Departments */}
-                            <div className="space-y-16">
-                                <h3 className="text-sm font-bold uppercase tracking-[0.6em] text-slate-300">Strategic Nodes</h3>
-                                <div className="space-y-14">
-                                    {departments.map((dept, i) => (
-                                        <motion.div
-                                            key={i}
-                                            initial={{ opacity: 0, x: -20 }}
-                                            whileInView={{ opacity: 1, x: 0 }}
-                                            transition={{ delay: i * 0.1 }}
-                                            viewport={{ once: true }}
-                                            className="group cursor-pointer border-l-2 border-slate-50 pl-10 hover:border-indigo-600 transition-colors"
-                                        >
-                                            <div className="flex justify-between items-end mb-6">
-                                                <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-[0.4em]">{dept.name}</p>
-                                                <span className="text-[9px] font-mono text-slate-300">PROTO_ID_0{i + 1}</span>
-                                            </div>
-                                            <h4 className="text-3xl font-bold text-slate-950 mb-3 group-hover:text-indigo-600 transition-colors leading-none">{dept.lead}</h4>
-                                            <p className="text-base text-slate-500 font-light mb-6 leading-relaxed max-w-sm">{dept.desc}</p>
-                                            <a href={`mailto:${dept.email}`} className="text-sm font-bold text-slate-950 hover:text-indigo-600 transition-colors underline-offset-8 decoration-slate-200 hover:decoration-indigo-600 transition-all">
-                                                {dept.email}
-                                            </a>
-                                        </motion.div>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Global headquarters */}
-                            <div className="pt-24 border-t border-slate-100 space-y-12">
-                                <h3 className="text-sm font-bold uppercase tracking-[0.6em] text-slate-300">Logistics</h3>
-                                <div className="p-14 bg-slate-50 rounded-[4rem] border border-slate-100 relative group overflow-hidden hover:bg-white hover:shadow-2xl transition-all duration-700">
-                                    <div className="absolute top-0 right-0 w-48 h-48 bg-indigo-500/5 rounded-full blur-[80px]" />
-                                    <p className="text-3xl font-bold text-slate-950 mb-6">Akshaya Nilaya</p>
-                                    <p className="text-lg text-slate-500 font-light leading-loose mb-12">
-                                        Ranganath Layout, <br />
-                                        Bangalore South, <br />
-                                        Karnataka, India
-                                    </p>
-                                    <a
-                                        href="https://www.google.com/maps/search/?api=1&query=Akshaya+Nilaya+Ranganath+Layout+Bangalore+South+Karnataka+India"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-6 px-12 py-5 bg-white border border-slate-200 text-[10px] font-bold uppercase tracking-[0.4em] rounded-full hover:bg-slate-950 hover:text-white hover:border-slate-950 transition-all shadow-sm"
-                                    >
-                                        Initialize Map Protocol <span>↗</span>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* RIGHT: High-Fidelity Intake Form */}
-                        <div className="lg:col-span-7">
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0.98 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                viewport={{ once: true }}
-                                className="bg-white p-16 md:p-24 rounded-[4rem] border border-slate-100 shadow-[0_80px_100px_rgba(0,0,0,0.03)] relative"
+                    {/* Three doors */}
+                    <ul className="mt-20 border-t border-white/15">
+                        {DOORS.map((d, i) => (
+                            <motion.li
+                                key={d.name}
+                                initial={{ opacity: 0, y: 30 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.4 + i * 0.1, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                             >
-                                <h2 className="text-5xl font-black tracking-tighter mb-4 text-slate-950 leading-none">Transmission.</h2>
-                                <p className="text-lg text-slate-500 font-light mb-20">Establish a secure connection with the core hub.</p>
+                                <a
+                                    href={`mailto:${d.email}?subject=${encodeURIComponent(d.subject)}`}
+                                    className="group relative grid md:grid-cols-12 gap-2 md:gap-8 items-baseline py-8 md:py-10 border-b border-white/15 overflow-hidden"
+                                >
+                                    <span className="absolute inset-0 bg-[#2997ff] origin-bottom scale-y-0 group-hover:scale-y-100 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" aria-hidden />
+                                    <span className="relative md:col-span-3 text-[13px] font-semibold text-[#86868b] group-hover:text-white/80 transition-colors">{d.name}</span>
+                                    <span className="relative md:col-span-5 text-3xl md:text-5xl font-bold tracking-[-0.04em] text-[#f5f5f7] group-hover:text-white group-hover:translate-x-3 transition-all duration-500">
+                                        {d.lead}
+                                    </span>
+                                    <span className="relative md:col-span-4 flex items-center justify-between gap-4 text-[15px] text-[#86868b] group-hover:text-white transition-colors">
+                                        <span>
+                                            <span className="block">{d.desc}</span>
+                                            <span className="block text-[#f5f5f7] group-hover:text-white font-semibold">{d.email}</span>
+                                        </span>
+                                        <span className="text-2xl group-hover:translate-x-1 transition-transform" aria-hidden>→</span>
+                                    </span>
+                                </a>
+                            </motion.li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
 
+            {/* Intake */}
+            <section className="tone-grey chapter">
+                <div className="shell max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-20">
+                    <div className="lg:col-span-5">
+                        <div className="lg:sticky lg:top-28">
+                            <Reveal>
+                                <h2 className="text-5xl md:text-6xl font-bold tracking-[-0.045em] text-ink">Transmission.</h2>
+                                <p className="text-ink-soft text-lg mt-4">Establish a secure connection with the core hub.</p>
+                                <ol className="mt-12 border-t-2 border-ink">
+                                    {NEXT_STEPS.map(([t, d], i) => (
+                                        <li key={t} className="grid grid-cols-[3rem_1fr] gap-2 py-5 border-b border-line">
+                                            <span className="text-2xl font-bold text-ink-soft tabular-nums">{i + 1}</span>
+                                            <span>
+                                                <span className="block text-lg font-semibold text-ink">{t}</span>
+                                                <span className="block text-[15px] text-ink-soft leading-relaxed">{d}</span>
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </Reveal>
+                        </div>
+                    </div>
+
+                    <div className="lg:col-span-7">
+                        <Reveal>
+                            <div className="bg-card rounded-[24px] p-7 sm:p-12">
                                 <AnimatePresence mode="wait">
-                                    {submitStatus === 'success' ? (
+                                    {submitStatus === 'success' && (
                                         <motion.div
+                                            key="ok"
+                                            initial={{ opacity: 0, y: 20, rotateX: -20 }}
+                                            animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                                            exit={{ opacity: 0, y: -20 }}
+                                            className="relative mb-10 border-l-2 border-growth pl-5 py-2"
+                                            role="status"
+                                        >
+                                            <p className="text-sm font-semibold text-growth mb-1">Protocol Accepted</p>
+                                            <p className="text-ink text-[15px] leading-relaxed">
+                                                Response node established successfully. Our strategic team will initialize a connection within 24 operational hours.
+                                            </p>
+                                        </motion.div>
+                                    )}
+                                    {submitStatus === 'error' && (
+                                        <motion.div
+                                            key="retry"
                                             initial={{ opacity: 0, y: 20 }}
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, y: -20 }}
-                                            className="mb-16 p-10 bg-emerald-50 border border-emerald-100 rounded-[3rem]"
+                                            className="relative mb-10 border-l-2 border-[#0071e3] pl-5 py-2"
+                                            role="status"
                                         >
-                                            <div className="flex items-center gap-4 mb-6">
-                                                <div className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse" />
-                                                <p className="text-emerald-800 font-bold text-[10px] uppercase tracking-[0.4em]">Protocol Accepted</p>
-                                            </div>
-                                            <p className="text-emerald-600 font-light text-base leading-relaxed">Response node established successfully. Our strategic team will initialize a connection within 24 operational hours.</p>
+                                            <p className="text-sm font-semibold text-link mb-1">One More Moment</p>
+                                            <p className="text-ink text-[15px] leading-relaxed">
+                                                Let&apos;s send that once more — or reach the core directly at{' '}
+                                                <a href="mailto:apexonestudio@gmail.com" className="text-link underline underline-offset-4">apexonestudio@gmail.com</a>.
+                                            </p>
                                         </motion.div>
-                                    ) : null}
+                                    )}
                                 </AnimatePresence>
 
-                                <form onSubmit={handleSubmit} className="space-y-12">
-                                    <div className="grid md:grid-cols-2 gap-12">
-                                        <div className="space-y-4">
-                                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.4em] px-2">Identity</label>
-                                            <input
-                                                type="text"
-                                                name="name"
-                                                required
-                                                className="w-full px-2 py-6 bg-transparent border-b border-slate-200 focus:border-indigo-600 transition-all outline-none text-2xl font-medium text-slate-950 placeholder:text-slate-200"
-                                                placeholder="Full Name"
-                                            />
-                                        </div>
-                                        <div className="space-y-4">
-                                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.4em] px-2">Network</label>
-                                            <input
-                                                type="email"
-                                                name="email"
-                                                required
-                                                className="w-full px-2 py-6 bg-transparent border-b border-slate-200 focus:border-indigo-600 transition-all outline-none text-2xl font-medium text-slate-950 placeholder:text-slate-200"
-                                                placeholder="Email Address"
-                                            />
-                                        </div>
+                                <form onSubmit={handleSubmit} className="relative space-y-6">
+                                    <div className="grid md:grid-cols-2 gap-6">
+                                        <label className="block space-y-2">
+                                            <span className="text-[13px] font-semibold text-ink">Identity</span>
+                                            <input type="text" name="name" required autoComplete="name" className="field" placeholder="Full Name" />
+                                        </label>
+                                        <label className="block space-y-2">
+                                            <span className="text-[13px] font-semibold text-ink">Network</span>
+                                            <input type="email" name="email" required autoComplete="email" className="field" placeholder="Email Address" />
+                                        </label>
                                     </div>
-
-                                    <div className="grid md:grid-cols-2 gap-12">
-                                        <div className="space-y-4">
-                                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.4em] px-2">Entity</label>
-                                            <input
-                                                type="text"
-                                                name="company"
-                                                className="w-full px-2 py-6 bg-transparent border-b border-slate-200 focus:border-indigo-600 transition-all outline-none text-2xl font-medium text-slate-950 placeholder:text-slate-200"
-                                                placeholder="Company Name"
-                                            />
-                                        </div>
-                                        <div className="space-y-4">
-                                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.4em] px-2">Protocol Type</label>
-                                            <select
-                                                name="subject"
-                                                className="w-full px-2 py-6 bg-transparent border-b border-slate-200 focus:border-indigo-600 transition-all outline-none text-2xl font-medium text-slate-950 appearance-none cursor-pointer"
-                                            >
+                                    <div className="grid md:grid-cols-2 gap-6">
+                                        <label className="block space-y-2">
+                                            <span className="text-[13px] font-semibold text-ink">Entity</span>
+                                            <input type="text" name="company" autoComplete="organization" className="field" placeholder="Company Name" />
+                                        </label>
+                                        <label className="block space-y-2">
+                                            <span className="text-[13px] font-semibold text-ink">Protocol Type</span>
+                                            <select name="subject" className="field cursor-pointer">
                                                 <option>Growth OS Protocol</option>
                                                 <option>Enterprise Expansion</option>
                                                 <option>Spatial Admission</option>
                                                 <option>Direct CEO Inquiry</option>
                                                 <option>General Transmission</option>
                                             </select>
-                                        </div>
+                                        </label>
                                     </div>
-
-                                    <div className="space-y-4">
-                                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.4em] px-2">Message Payload</label>
-                                        <textarea
-                                            name="message"
-                                            required
-                                            className="w-full px-2 py-8 bg-transparent border-b border-slate-200 focus:border-indigo-600 transition-all outline-none text-2xl font-light h-40 resize-none text-slate-950 placeholder:text-slate-200 leading-snug"
-                                            placeholder="Define your objective..."
-                                        />
-                                    </div>
-
-                                    <div className="pt-12 flex flex-col md:flex-row items-center justify-between gap-12">
-                                        <p className="text-[10px] font-bold text-slate-300 uppercase tracking-[0.4em] leading-relaxed">
-                                            By initializing transmission, you agree to <br />
+                                    <label className="block space-y-2">
+                                        <span className="text-[13px] font-semibold text-ink">Message Payload</span>
+                                        <textarea name="message" required rows={5} className="field resize-none" placeholder="Define your objective..." />
+                                    </label>
+                                    <div className="pt-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                                        <p className="text-[13px] text-ink-soft leading-relaxed">
+                                            By initializing transmission, you agree to <br className="hidden md:block" />
                                             ApexOne sovereign encryption protocols.
                                         </p>
-                                        <button
-                                            type="submit"
-                                            disabled={isSubmitting}
-                                            className="px-20 py-8 bg-slate-950 text-white font-bold rounded-full text-xs uppercase tracking-[0.5em] hover:bg-indigo-600 transition-all shadow-[0_30px_60px_-15px_rgba(0,0,0,0.3)] hover:-translate-y-2 active:scale-95 disabled:opacity-50"
-                                        >
+                                        <button type="submit" disabled={isSubmitting} className="btn-apex !px-10 disabled:opacity-60">
                                             {isSubmitting ? 'Transmitting...' : 'Initialize'}
                                         </button>
                                     </div>
                                 </form>
-                            </motion.div>
-                        </div>
-
+                            </div>
+                        </Reveal>
                     </div>
-                </div>
-
-                {/* Visual Alignment Lines - Fixed & Centered */}
-                <div className="absolute left-1/2 bottom-0 -translate-x-1/2 hidden xl:flex flex-col items-center gap-12 pointer-events-none opacity-20">
-                    <div className="h-64 w-px bg-gradient-to-t from-indigo-500 to-transparent" />
-                    <span className="text-[9px] font-mono text-slate-900 uppercase tracking-[1.5em] rotate-90 whitespace-nowrap origin-center">Mission Critical Node</span>
-                    <div className="h-64 w-px bg-gradient-to-b from-indigo-500 to-transparent" />
                 </div>
             </section>
 
-            <Footer />
-        </main>
+            {/* The network */}
+            <section className="tone-dark chapter">
+                <div className="shell max-w-6xl">
+                    <div className="grid lg:grid-cols-12 gap-10 items-end">
+                        <div className="lg:col-span-7">
+                            <p className="text-sm font-semibold text-[#2997ff]">Global Coordinates</p>
+                            <h2 className="mt-4 text-4xl md:text-6xl font-bold tracking-[-0.045em] text-ink">
+                                Seven cities. <span className="text-ink-soft">One sovereign network.</span>
+                            </h2>
+                        </div>
+                        <address className="lg:col-span-5 not-italic text-[15px] text-ink-soft leading-relaxed lg:text-right">
+                            <span className="block font-semibold text-ink">Headquarters · Akshaya Nilaya</span>
+                            Ranganath Layout, Bangalore South, Karnataka, India
+                            <a
+                                href="https://www.google.com/maps/search/?api=1&query=Akshaya+Nilaya+Ranganath+Layout+Bangalore+South+Karnataka+India"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="block text-link mt-2 hover:underline underline-offset-4"
+                            >
+                                Open in Maps ↗
+                            </a>
+                        </address>
+                    </div>
+                    <ul className="mt-14 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 border-t border-white/15">
+                        {LOCATIONS.map((loc) => (
+                            <li key={loc.id} className="py-6 border-b border-white/15">
+                                <span className="block text-4xl font-bold tracking-[-0.04em] text-ink tabular-nums">
+                                    <LocalTime tz={loc.tz} />
+                                </span>
+                                <span className="block mt-2 text-lg font-semibold text-ink">{loc.city}</span>
+                                <span className="block text-[14px] text-ink-soft">{loc.role}</span>
+                            </li>
+                        ))}
+                    </ul>
+                    <p className="mt-10 text-[15px] text-ink-soft">
+                        Prefer to explore first? <Link href="/about" className="text-link hover:underline underline-offset-4">Meet the team behind ApexOne ›</Link>
+                    </p>
+                </div>
+            </section>
+        </SiteShell>
     );
 }

@@ -1,29 +1,19 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import type React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import {
-    SFChevronDown,
-    SFArrowRight,
-    SFTrendingUp,
-    SFTerminal,
-    SFCpu,
-    SFDocText,
-    SFBriefcase,
-    SFShieldCheck,
-    SFBarChart,
-    SFLayers,
-    SFSparkles
-} from './SFIcons';
+import { AnimatePresence, motion } from 'framer-motion';
+import ThemeToggle from './ThemeToggle';
+import { SFChevronDown } from './SFIcons';
 
 interface NavFlyoutCategory {
     title: string;
     description?: string;
     path: string;
     badge?: string;
-    icon?: any;
 }
 
 interface NavItem {
@@ -55,26 +45,22 @@ const NAV_ITEMS: NavItem[] = [
                 {
                     title: 'Autonomous Sales Swarms',
                     description: 'Inbound qualification and outbound deal-closing neural agents',
-                    path: '/services#growth-os',
-                    icon: SFCpu
+                    path: '/services#growth-os'
                 },
                 {
                     title: 'Deterministic Revenue Intelligence',
-                    description: 'Predictive revenue forecasting and churn mitigation pipelines',
-                    path: '/services#golden-goose',
-                    icon: SFBarChart
+                    description: 'Predictive revenue forecasting and customer retention pipelines',
+                    path: '/services#golden-goose'
                 },
                 {
                     title: 'Sovereign AI Infrastructure',
                     description: 'Air-gapped models deployed securely on proprietary enclaves',
-                    path: '/services#ciip',
-                    icon: SFLayers
+                    path: '/services#ciip'
                 },
                 {
                     title: 'Enterprise Operating System',
                     description: 'Full-stack cognitive infrastructure for scaling operations',
-                    path: '/services#enterprise-os',
-                    icon: SFTerminal
+                    path: '/services#enterprise-os'
                 }
             ],
             quickLinksLabel: 'Deliverables & Audit',
@@ -85,7 +71,7 @@ const NAV_ITEMS: NavItem[] = [
             ],
             featuredCard: {
                 title: '90-Day Net Margin Guarantee',
-                description: 'We install custom AI neural layers into your business. If target ROI is not met in 90 days, we work free.',
+                description: 'We install custom AI neural layers into your business. Your target ROI, verified inside 90 days.',
                 cta: 'Explore Services',
                 path: '/services'
             }
@@ -111,14 +97,12 @@ const NAV_ITEMS: NavItem[] = [
                 {
                     title: 'Executive Philosophy',
                     description: 'Why enterprise sovereignty and mathematical rigor matter',
-                    path: '/about',
-                    icon: SFBriefcase
+                    path: '/about'
                 },
                 {
                     title: 'Careers & Talent Guild',
                     description: 'Join our elite research team in Bangalore South and remote',
-                    path: '/careers',
-                    icon: SFSparkles
+                    path: '/careers'
                 }
             ],
             quickLinksLabel: 'Company',
@@ -142,22 +126,19 @@ const NAV_ITEMS: NavItem[] = [
             exploreLabel: 'Research & Theses',
             primaryItems: [
                 {
-                    title: 'The Death of Traditional SaaS',
+                    title: 'The Next Era Beyond Traditional SaaS',
                     description: 'Why software-plus-service AI models are replacing seat licenses',
-                    path: '/blog/death-of-traditional-saas',
-                    icon: SFDocText
+                    path: '/blog/death-of-traditional-saas'
                 },
                 {
-                    title: 'Autonomous Sales Without Hallucination',
-                    description: 'RAG pipelines and probabilistic validation in mission-critical sales',
-                    path: '/blog/building-autonomous-sales-agents',
-                    icon: SFCpu
+                    title: 'Autonomous Sales with Verified Precision',
+                    description: 'RAG pipelines and verified validation in mission-critical sales',
+                    path: '/blog/building-autonomous-sales-agents'
                 },
                 {
                     title: 'Scaling to $50M with 3 Marketers',
                     description: 'Full automated attribution and generative campaign orchestration',
-                    path: '/blog/scaling-fintech-to-50m',
-                    icon: SFBarChart
+                    path: '/blog/scaling-fintech-to-50m'
                 }
             ],
             quickLinksLabel: 'Publications',
@@ -174,10 +155,24 @@ const NAV_ITEMS: NavItem[] = [
     }
 ];
 
+const ease = [0.16, 1, 0.3, 1] as const;
+
+function isActive(item: NavItem, pathname: string, activeSection: string) {
+    if (pathname === '/') return item.id === 'solution' && activeSection === 'solution';
+    if (item.path === '/blog') return pathname.startsWith('/blog');
+    return pathname === item.path;
+}
+
+/**
+ * The global header. A quiet 48px bar that hides while reading and returns on the way up.
+ * Hovering a section opens an Apple-style tray: large type, no boxes, links that settle in
+ * one after another, and the page behind softly blurred.
+ */
 export default function Navigation() {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isVisible, setIsVisible] = useState(true);
     const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+    const [pointerItem, setPointerItem] = useState<string | null>(null);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [mobileExpandedItem, setMobileExpandedItem] = useState<string | null>(null);
     const [activeSection, setActiveSection] = useState<string>('');
@@ -187,407 +182,296 @@ export default function Navigation() {
     const prevScrollY = useRef(0);
     const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-    // Scroll handler for auto-hide/show and sticky state
     useEffect(() => {
         const handleScroll = () => {
-            const currentScrollY = window.scrollY;
-            setIsScrolled(currentScrollY > 10);
-
-            if (currentScrollY <= 44) {
-                setIsVisible(true);
-            } else {
-                const diff = currentScrollY - prevScrollY.current;
-                if (Math.abs(diff) > 6) {
-                    if (diff > 0 && !hoveredItem && !isMobileMenuOpen) {
-                        setIsVisible(false);
-                    } else {
-                        setIsVisible(true);
-                    }
-                }
+            const y = window.scrollY;
+            setIsScrolled(y > 10);
+            if (y <= 48) setIsVisible(true);
+            else {
+                const diff = y - prevScrollY.current;
+                if (Math.abs(diff) > 6) setIsVisible(!(diff > 0 && !hoveredItem && !isMobileMenuOpen));
             }
+            prevScrollY.current = y;
 
-            prevScrollY.current = currentScrollY;
-
-            // Section tracking on homepage
             if (isHome) {
-                const tracked = ['services', 'solution', 'hero'];
-                const current = tracked.find((id) => {
-                    const el = document.getElementById(id);
-                    if (el) {
-                        const rect = el.getBoundingClientRect();
-                        return rect.top <= 120 && rect.bottom >= 120;
-                    }
-                    return false;
+                const current = ['solution', 'hero'].find((id) => {
+                    const r = document.getElementById(id)?.getBoundingClientRect();
+                    return r ? r.top <= 120 && r.bottom >= 120 : false;
                 });
-                if (current) setActiveSection(current);
+                setActiveSection(current ?? '');
             }
         };
-
         handleScroll();
         window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
     }, [isHome, hoveredItem, isMobileMenuOpen]);
 
-    // Close menu on route change
-    useEffect(() => {
+    // close menus on route change (state adjusted during render)
+    const [lastPath, setLastPath] = useState(pathname);
+    if (lastPath !== pathname) {
+        setLastPath(pathname);
         setIsMobileMenuOpen(false);
         setHoveredItem(null);
-    }, [pathname]);
+    }
 
-    // Flyout hover handlers with debounce
-    const handleMouseEnter = (itemId: string) => {
-        if (closeTimeoutRef.current) {
-            clearTimeout(closeTimeoutRef.current);
-            closeTimeoutRef.current = null;
-        }
-        setHoveredItem(itemId);
+    // lock page scroll behind the mobile menu
+    useEffect(() => {
+        document.documentElement.style.overflow = isMobileMenuOpen ? 'hidden' : '';
+        return () => {
+            document.documentElement.style.overflow = '';
+        };
+    }, [isMobileMenuOpen]);
+
+    const open = (id: string) => {
+        if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
+        closeTimeoutRef.current = null;
+        setPointerItem(id);
+        setHoveredItem(NAV_ITEMS.find((i) => i.id === id)?.flyout ? id : null);
     };
-
-    const handleMouseLeave = () => {
+    const close = () => {
         closeTimeoutRef.current = setTimeout(() => {
             setHoveredItem(null);
-        }, 120);
+            setPointerItem(null);
+        }, 140);
     };
 
-    const currentFlyoutItem = NAV_ITEMS.find((item) => item.id === hoveredItem);
+    const flyout = NAV_ITEMS.find((item) => item.id === hoveredItem)?.flyout;
+    const solid = isScrolled || isMobileMenuOpen || !!flyout;
 
     return (
         <>
-            {/* Apple Global Navigation Bar Header (44px) */}
             <header
-                onMouseLeave={handleMouseLeave}
+                onMouseLeave={close}
                 style={{
                     transform: isVisible || isMobileMenuOpen ? 'translateY(0)' : 'translateY(-100%)',
-                    transition: 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease'
+                    transition: 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)',
                 }}
-                className={`fixed top-0 left-0 right-0 z-50 h-[44px] select-none ${
-                    isScrolled || isMobileMenuOpen || hoveredItem
-                        ? 'apple-global-nav backdrop-blur-2xl bg-white/80 border-b border-black/[0.06]'
-                        : 'apple-global-nav backdrop-blur-xl bg-white/70 border-b border-black/[0.04]'
-                }`}
+                className="fixed top-0 inset-x-0 z-50 select-none"
             >
-                {/* 1024px Max-Width Apple Container */}
-                <div className="max-w-[1024px] mx-auto px-4 md:px-8 h-full flex items-center justify-between">
-                    {/* Brand Logo */}
-                    <Link
-                        href="/"
-                        prefetch={false}
-                        className="flex items-center gap-2 text-slate-900 opacity-90 hover:opacity-100 transition-opacity duration-200 shrink-0 group py-1"
-                        aria-label="ApexOne Studios Home"
-                    >
-                        <div className="relative w-4 h-4 flex items-center justify-center">
-                            <Image
-                                src="/logo.png"
-                                alt="ApexOne Studios"
-                                width={18}
-                                height={18}
-                                className="w-4 h-auto object-contain transition-transform duration-300 group-hover:scale-105"
-                                priority
-                            />
-                        </div>
-                        <span className="text-[14px] font-semibold tracking-tight text-slate-900">
-                            ApexOne
-                        </span>
-                    </Link>
-
-                    {/* Global Nav Links (Desktop) */}
-                    <nav className="hidden md:flex items-center space-x-6 lg:space-x-8 h-full">
-                        {NAV_ITEMS.map((item) => {
-                            const isCurrentActive =
-                                (isHome && item.id === 'services' && activeSection === 'services') ||
-                                (isHome && item.id === 'solution' && activeSection === 'solution') ||
-                                (!isHome && pathname === item.path) ||
-                                (!isHome && item.path === '/blog' && pathname.startsWith('/blog')) ||
-                                (!isHome && item.id === 'services' && pathname === '/services');
-
-                            const isItemHovered = hoveredItem === item.id;
-                            const isHash = item.path.startsWith('/#');
-
-                            return (
-                                <div
-                                    key={item.id}
-                                    onMouseEnter={() => handleMouseEnter(item.id)}
-                                    className="h-full flex items-center"
-                                >
-                                    {isHash ? (
-                                        <a
-                                            href={item.path}
-                                            className={`text-[12px] tracking-[-0.01em] transition-colors duration-200 flex items-center gap-1 h-full cursor-pointer relative ${
-                                                isItemHovered || isCurrentActive
-                                                    ? 'text-slate-950 font-medium'
-                                                    : 'text-slate-600 hover:text-slate-950'
-                                            }`}
-                                        >
-                                            <span>{item.label}</span>
-                                            {isCurrentActive && !hoveredItem && (
-                                                <span className="absolute bottom-1 left-0 right-0 h-[1.5px] bg-slate-900 rounded-full" />
-                                            )}
-                                        </a>
-                                    ) : (
-                                        <Link
-                                            href={item.path}
-                                            prefetch={false}
-                                            className={`text-[12px] tracking-[-0.01em] transition-colors duration-200 flex items-center gap-1 h-full cursor-pointer relative ${
-                                                isItemHovered || isCurrentActive
-                                                    ? 'text-slate-950 font-medium'
-                                                    : 'text-slate-600 hover:text-slate-950'
-                                            }`}
-                                        >
-                                            <span>{item.label}</span>
-                                            {isCurrentActive && !hoveredItem && (
-                                                <span className="absolute bottom-1 left-0 right-0 h-[1.5px] bg-slate-900 rounded-full" />
-                                            )}
-                                        </Link>
-                                    )}
-                                </div>
-                            );
-                        })}
-                    </nav>
-
-                    {/* Right Side Tools: Action CTA & Mobile Toggle */}
-                    <div className="flex items-center gap-3">
-                        {/* Apple Blue Pill Action Button */}
-                        <Link
-                            href="/contact"
-                            prefetch={false}
-                            className="hidden sm:inline-flex items-center justify-center h-[26px] px-3.5 rounded-full text-[12px] apple-btn-blue font-medium tracking-tight shadow-xs hover:scale-[1.02] active:scale-[0.98] transition-all"
-                        >
-                            Partner With Us
+                <div className={`nav-bar relative h-12 ${solid ? 'is-solid' : ''}`}>
+                    <div className="max-w-[1080px] mx-auto h-full px-5 md:px-8 flex items-center justify-between">
+                        <Link href="/" prefetch={false} aria-label="ApexOne Studios home" className="group flex items-center gap-2 shrink-0" onMouseEnter={close}>
+                            <Image src="/logo.png" alt="" width={18} height={18} priority className="w-[17px] h-auto transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-[60deg]" />
+                            <span className="text-[14px] font-semibold tracking-[-0.02em] text-ink">ApexOne</span>
                         </Link>
 
-                        {/* Signature 2-Bar Animated Hamburger (Mobile) */}
-                        <button
-                            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                            className="md:hidden p-2 text-slate-800 hover:text-black transition-colors focus:outline-hidden cursor-pointer"
-                            aria-label="Toggle navigation menu"
-                            aria-expanded={isMobileMenuOpen}
-                        >
-                            <div className="w-4 h-3 relative flex flex-col justify-between items-center pointer-events-none">
-                                <span
-                                    className={`w-4 h-[1.2px] bg-slate-800 rounded-full transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-center ${
-                                        isMobileMenuOpen ? 'translate-y-[5px] rotate-45' : ''
-                                    }`}
-                                />
-                                <span
-                                    className={`w-4 h-[1.2px] bg-slate-800 rounded-full transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-center ${
-                                        isMobileMenuOpen ? '-translate-y-[5px] -rotate-45' : ''
-                                    }`}
-                                />
-                            </div>
-                        </button>
-                    </div>
-                </div>
-
-                {/* Desktop Flyout Tray */}
-                {hoveredItem && currentFlyoutItem?.flyout && (
-                    <div
-                        onMouseEnter={() => handleMouseEnter(hoveredItem)}
-                        onMouseLeave={handleMouseLeave}
-                        className="hidden md:block absolute top-[44px] left-0 right-0 apple-nav-flyout border-b border-black/[0.08] shadow-2xl animate-in fade-in slide-in-from-top-1 duration-200 z-50 bg-white/95 backdrop-blur-2xl"
-                    >
-                        <div className="max-w-[1024px] mx-auto px-8 py-8">
-                            <div className="grid grid-cols-12 gap-8">
-                                {/* Left Column: Explore Primary Items */}
-                                <div className="col-span-6 space-y-4">
-                                    <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                                        {currentFlyoutItem.flyout.exploreLabel}
-                                    </div>
-                                    <div className="space-y-3">
-                                        {currentFlyoutItem.flyout.primaryItems.map((subItem) => {
-                                            const Icon = subItem.icon || SFLayers;
-                                            return (
-                                                <Link
-                                                    key={subItem.title}
-                                                    href={subItem.path}
-                                                    prefetch={false}
-                                                    onClick={() => setHoveredItem(null)}
-                                                    className="group flex items-start gap-3 p-2 -mx-2 rounded-xl hover:bg-slate-50 transition-colors"
-                                                >
-                                                    <div className="p-2 rounded-lg bg-slate-100/80 group-hover:bg-indigo-50 text-slate-700 group-hover:text-indigo-600 transition-colors shrink-0 mt-0.5">
-                                                        <Icon className="w-4 h-4" />
-                                                    </div>
-                                                    <div>
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="text-[14px] font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                                                                {subItem.title}
-                                                            </span>
-                                                            {subItem.badge && (
-                                                                <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                                                                    {subItem.badge}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                        {subItem.description && (
-                                                            <p className="text-[12px] text-slate-500 leading-snug mt-0.5 font-light">
-                                                                {subItem.description}
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                </Link>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-
-                                {/* Right Column: Quick Links & Featured Card */}
-                                <div className="col-span-6 space-y-6 pl-4 border-l border-slate-100">
-                                    {currentFlyoutItem.flyout.quickLinks && (
-                                        <div className="space-y-3">
-                                            <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                                                {currentFlyoutItem.flyout.quickLinksLabel || 'Quick Links'}
-                                            </div>
-                                            <div className="space-y-2">
-                                                {currentFlyoutItem.flyout.quickLinks.map((link) => (
-                                                    <Link
-                                                        key={link.label}
-                                                        href={link.path}
-                                                        prefetch={false}
-                                                        onClick={() => setHoveredItem(null)}
-                                                        className="group flex items-center justify-between py-1 text-[13px] text-slate-700 hover:text-slate-950 font-medium transition-colors"
-                                                    >
-                                                        <span>{link.label}</span>
-                                                        <SFArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-1 transition-all" />
-                                                    </Link>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {currentFlyoutItem.flyout.featuredCard && (
-                                        <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-50 to-indigo-50/40 border border-slate-200/60 shadow-xs space-y-2">
-                                            <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">
-                                                Featured Guarantee
-                                            </div>
-                                            <h4 className="text-[14px] font-semibold text-slate-900 leading-tight">
-                                                {currentFlyoutItem.flyout.featuredCard.title}
-                                            </h4>
-                                            <p className="text-[12px] text-slate-600 leading-relaxed font-light">
-                                                {currentFlyoutItem.flyout.featuredCard.description}
-                                            </p>
-                                            <Link
-                                                href={currentFlyoutItem.flyout.featuredCard.path}
-                                                prefetch={false}
-                                                onClick={() => setHoveredItem(null)}
-                                                className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-indigo-600 hover:text-indigo-700 group pt-1"
-                                            >
-                                                <span>{currentFlyoutItem.flyout.featuredCard.cta}</span>
-                                                <SFArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                                            </Link>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                )}
-            </header>
-
-            {/* Background Scrim when Flyout is Active */}
-            {hoveredItem && currentFlyoutItem?.flyout && (
-                <div
-                    onMouseEnter={() => setHoveredItem(null)}
-                    className="fixed inset-0 top-[44px] bg-black/25 backdrop-blur-[2px] z-40 animate-in fade-in duration-200 pointer-events-auto"
-                />
-            )}
-
-            {/* Mobile Full-Screen Navigation Drawer */}
-            {isMobileMenuOpen && (
-                <div className="md:hidden fixed inset-0 top-[44px] z-40 bg-white/95 backdrop-blur-2xl flex flex-col animate-in fade-in slide-in-from-top-2 duration-300 overflow-y-auto">
-                    <div className="px-6 py-6 space-y-6 flex-1">
-                        {/* Navigation Links Accordion */}
-                        <div className="space-y-1 divide-y divide-slate-100">
+                        <nav aria-label="Primary" className="hidden md:flex h-full items-center">
                             {NAV_ITEMS.map((item) => {
-                                const hasFlyout = !!item.flyout;
-                                const isExpanded = mobileExpandedItem === item.id;
-
+                                const active = isActive(item, pathname, activeSection);
+                                const lit = pointerItem === item.id;
                                 return (
-                                    <div key={item.id} className="pt-2">
-                                        <div className="flex items-center justify-between py-2">
-                                            <Link
-                                                href={item.path}
-                                                prefetch={false}
-                                                onClick={() => setIsMobileMenuOpen(false)}
-                                                className="text-[20px] font-semibold text-slate-900 tracking-tight"
-                                            >
-                                                {item.label}
-                                            </Link>
-                                            {hasFlyout && (
-                                                <button
-                                                    onClick={() =>
-                                                        setMobileExpandedItem(isExpanded ? null : item.id)
-                                                    }
-                                                    className="p-2 text-slate-400 hover:text-slate-900 cursor-pointer"
-                                                >
-                                                    <SFChevronDown
-                                                        className={`w-4 h-4 transition-transform duration-200 ${
-                                                            isExpanded ? 'rotate-180' : ''
-                                                        }`}
-                                                    />
-                                                </button>
-                                            )}
-                                        </div>
-
-                                        {/* Expanded Sub-Items */}
-                                        {hasFlyout && isExpanded && item.flyout && (
-                                            <div className="pl-3 pb-3 space-y-2.5 animate-in slide-in-from-top-1 duration-200">
-                                                {item.flyout.primaryItems.map((sub) => (
-                                                    <Link
-                                                        key={sub.title}
-                                                        href={sub.path}
-                                                        onClick={() => setIsMobileMenuOpen(false)}
-                                                        className="block text-sm font-medium text-slate-600 hover:text-indigo-600"
-                                                    >
-                                                        {sub.title}
-                                                    </Link>
-                                                ))}
-                                                {item.flyout.quickLinks?.map((ql) => (
-                                                    <Link
-                                                        key={ql.label}
-                                                        href={ql.path}
-                                                        onClick={() => setIsMobileMenuOpen(false)}
-                                                        className="block text-xs text-indigo-600 font-semibold pt-1"
-                                                    >
-                                                        → {ql.label}
-                                                    </Link>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
+                                    <Link
+                                        key={item.id}
+                                        href={item.path}
+                                        prefetch={false}
+                                        onMouseEnter={() => open(item.id)}
+                                        onFocus={() => open(item.id)}
+                                        aria-current={active ? 'page' : undefined}
+                                        aria-expanded={item.flyout ? hoveredItem === item.id : undefined}
+                                        className={`relative h-full flex items-center px-3 lg:px-4 text-[12px] tracking-[-0.005em] transition-colors duration-300 ${
+                                            lit || active ? 'text-ink' : 'text-ink/70 hover:text-ink'
+                                        }`}
+                                    >
+                                        {item.label}
+                                        {/* one hairline that glides to whichever item the pointer is on */}
+                                        {lit && <motion.span layoutId="nav-hairline" transition={{ type: 'spring', stiffness: 420, damping: 36 }} className="absolute left-3 right-3 lg:left-4 lg:right-4 bottom-[11px] h-px bg-ink" />}
+                                        {active && !pointerItem && <span className="absolute left-1/2 -translate-x-1/2 bottom-[7px] w-1 h-1 rounded-full bg-ink" />}
+                                    </Link>
                                 );
                             })}
-                        </div>
+                        </nav>
 
-                        {/* Mobile Direct Contact Channels */}
-                        <div className="pt-6 border-t border-slate-100 space-y-3">
-                            <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                                Direct Contact
-                            </span>
-                            <div className="space-y-1">
-                                <a
-                                    href="mailto:krithik@apexonestudio.com"
-                                    className="block text-sm font-semibold text-slate-900"
-                                >
-                                    krithik@apexonestudio.com
-                                </a>
-                                <p className="text-xs text-slate-500">
-                                    Bangalore South, Karnataka, India
-                                </p>
-                            </div>
+                        <div className="flex items-center gap-2" onMouseEnter={close}>
+                            <ThemeToggle />
+                            <Link href="/contact" prefetch={false} className="hidden sm:inline-flex items-center h-7 px-3.5 rounded-full text-[12px] apple-btn-blue tracking-[-0.01em]">
+                                Partner With Us
+                            </Link>
+                            <button
+                                type="button"
+                                onClick={() => setIsMobileMenuOpen((o) => !o)}
+                                className="md:hidden relative w-9 h-9 -mr-2 grid place-items-center text-ink"
+                                aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+                                aria-expanded={isMobileMenuOpen}
+                            >
+                                <span className={`absolute w-[17px] h-[1.5px] bg-current rounded-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isMobileMenuOpen ? 'rotate-45' : '-translate-y-[3.5px]'}`} />
+                                <span className={`absolute w-[17px] h-[1.5px] bg-current rounded-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isMobileMenuOpen ? '-rotate-45' : 'translate-y-[3.5px]'}`} />
+                            </button>
                         </div>
-                    </div>
-
-                    {/* Bottom Sticky Mobile Action */}
-                    <div className="p-6 border-t border-slate-100 bg-white/60 backdrop-blur-md">
-                        <Link
-                            href="/contact"
-                            onClick={() => setIsMobileMenuOpen(false)}
-                            className="flex items-center justify-center w-full py-3 rounded-full apple-btn-blue text-[14px] font-semibold shadow-md"
-                        >
-                            Partner With Us
-                        </Link>
                     </div>
                 </div>
-            )}
+
+                {/* Desktop tray */}
+                <AnimatePresence>
+                    {flyout && (
+                        <motion.div
+                            key="tray"
+                            initial={{ height: 0 }}
+                            animate={{ height: 'auto' }}
+                            exit={{ height: 0, transition: { duration: 0.35, ease } }}
+                            transition={{ duration: 0.5, ease }}
+                            className="nav-tray hidden md:block overflow-hidden"
+                            onMouseEnter={() => hoveredItem && open(hoveredItem)}
+                        >
+                            <AnimatePresence mode="wait">
+                                <motion.div
+                                    key={hoveredItem}
+                                    initial="hidden"
+                                    animate="show"
+                                    exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                                    variants={{ show: { transition: { staggerChildren: 0.035, delayChildren: 0.06 } } }}
+                                    className="max-w-[1080px] mx-auto px-8 pt-10 pb-14 grid grid-cols-12 gap-10"
+                                >
+                                    <div className="col-span-6">
+                                        <TrayItem className="text-[12px] text-ink-soft">{flyout.exploreLabel}</TrayItem>
+                                        <ul className="mt-4 space-y-4">
+                                            {flyout.primaryItems.map((sub) => (
+                                                <TrayItem as="li" key={sub.title}>
+                                                    <Link href={sub.path} prefetch={false} onClick={() => setHoveredItem(null)} className="group block">
+                                                        <span className="block text-[22px] leading-tight font-semibold tracking-[-0.025em] text-ink transition-colors group-hover:text-link">
+                                                            {sub.title}
+                                                        </span>
+                                                        {sub.description && <span className="mt-1 block text-[13px] text-ink-soft">{sub.description}</span>}
+                                                    </Link>
+                                                </TrayItem>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                    {flyout.quickLinks && (
+                                        <div className="col-span-3">
+                                            <TrayItem className="text-[12px] text-ink-soft">{flyout.quickLinksLabel}</TrayItem>
+                                            <ul className="mt-4 space-y-2.5">
+                                                {flyout.quickLinks.map((ql) => (
+                                                    <TrayItem as="li" key={ql.label}>
+                                                        <Link href={ql.path} prefetch={false} onClick={() => setHoveredItem(null)} className="text-[13px] font-semibold text-ink/80 hover:text-ink transition-colors">
+                                                            {ql.label}
+                                                        </Link>
+                                                    </TrayItem>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )}
+                                    {flyout.featuredCard && (
+                                        <div className="col-span-3">
+                                            <TrayItem className="text-[12px] text-ink-soft">Featured</TrayItem>
+                                            <TrayItem className="mt-4">
+                                                <p className="text-[15px] font-semibold tracking-[-0.015em] text-ink">{flyout.featuredCard.title}</p>
+                                                <p className="mt-1.5 text-[13px] leading-relaxed text-ink-soft">{flyout.featuredCard.description}</p>
+                                                <Link href={flyout.featuredCard.path} prefetch={false} onClick={() => setHoveredItem(null)} className="link-arrow mt-3 text-[13px]">
+                                                    {flyout.featuredCard.cta} <span aria-hidden="true">→</span>
+                                                </Link>
+                                            </TrayItem>
+                                        </div>
+                                    )}
+                                </motion.div>
+                            </AnimatePresence>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            </header>
+
+            {/* the page softly blurs behind an open tray */}
+            <AnimatePresence>
+                {flyout && (
+                    <motion.div
+                        key="scrim"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.4, ease }}
+                        onMouseEnter={() => {
+                            setHoveredItem(null);
+                            setPointerItem(null);
+                        }}
+                        className="hidden md:block fixed inset-0 z-40 bg-black/20 backdrop-blur-md"
+                    />
+                )}
+            </AnimatePresence>
+
+            {/* Mobile menu */}
+            <AnimatePresence>
+                {isMobileMenuOpen && (
+                    <motion.div
+                        key="mobile"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0, transition: { duration: 0.25 } }}
+                        className="md:hidden fixed inset-0 top-12 z-40 bg-canvas overflow-y-auto"
+                    >
+                        <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.04, delayChildren: 0.05 } } }} className="px-8 pt-6 pb-10">
+                            <ul>
+                                {NAV_ITEMS.map((item) => {
+                                    const expanded = mobileExpandedItem === item.id;
+                                    return (
+                                        <TrayItem as="li" key={item.id} className="border-b border-line">
+                                            <div className="flex items-center justify-between">
+                                                <Link href={item.path} prefetch={false} onClick={() => setIsMobileMenuOpen(false)} className="py-3 text-[28px] font-semibold tracking-[-0.03em] text-ink">
+                                                    {item.label}
+                                                </Link>
+                                                {item.flyout && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setMobileExpandedItem(expanded ? null : item.id)}
+                                                        aria-expanded={expanded}
+                                                        aria-label={`More in ${item.label}`}
+                                                        className="w-10 h-10 grid place-items-center text-ink-soft"
+                                                    >
+                                                        <SFChevronDown className={`w-4 h-4 transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`} />
+                                                    </button>
+                                                )}
+                                            </div>
+                                            <AnimatePresence initial={false}>
+                                                {item.flyout && expanded && (
+                                                    <motion.ul
+                                                        initial={{ height: 0, opacity: 0 }}
+                                                        animate={{ height: 'auto', opacity: 1 }}
+                                                        exit={{ height: 0, opacity: 0 }}
+                                                        transition={{ duration: 0.4, ease }}
+                                                        className="overflow-hidden"
+                                                    >
+                                                        {[...item.flyout.primaryItems.map((s) => ({ label: s.title, path: s.path })), ...(item.flyout.quickLinks ?? [])].map((l) => (
+                                                            <li key={l.label}>
+                                                                <Link href={l.path} prefetch={false} onClick={() => setIsMobileMenuOpen(false)} className="block py-1.5 text-[15px] text-ink-soft">
+                                                                    {l.label}
+                                                                </Link>
+                                                            </li>
+                                                        ))}
+                                                        <li className="h-4" />
+                                                    </motion.ul>
+                                                )}
+                                            </AnimatePresence>
+                                        </TrayItem>
+                                    );
+                                })}
+                            </ul>
+                            <TrayItem className="mt-10">
+                                <p className="text-[12px] text-ink-soft">Direct Contact</p>
+                                <a href="mailto:krithik@apexonestudio.com" className="mt-1 block text-[15px] font-semibold text-ink">
+                                    krithik@apexonestudio.com
+                                </a>
+                                <p className="text-[13px] text-ink-soft">Bangalore South, Karnataka, India</p>
+                            </TrayItem>
+                            <TrayItem className="mt-8">
+                                <Link href="/contact" prefetch={false} onClick={() => setIsMobileMenuOpen(false)} className="btn-apex w-full">
+                                    Partner With Us
+                                </Link>
+                            </TrayItem>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </>
+    );
+}
+
+/** One line of a menu, settling in as part of a stagger. */
+function TrayItem({ children, className = '', as = 'div' }: { children: React.ReactNode; className?: string; as?: 'div' | 'li' }) {
+    const Comp = as === 'li' ? motion.li : motion.div;
+    return (
+        <Comp
+            variants={{ hidden: { opacity: 0, y: -6 }, show: { opacity: 1, y: 0, transition: { duration: 0.45, ease } } }}
+            className={className}
+        >
+            {children}
+        </Comp>
     );
 }

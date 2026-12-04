@@ -1,10 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import Footer from '@/components/Footer';
-import Navigation from '@/components/Navigation';
+import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
+import SiteShell from '@/components/story/SiteShell';
+import PageHero from '@/components/story/PageHero';
+import ChapterHeading from '@/components/story/ChapterHeading';
+import Reveal from '@/components/story/Reveal';
+import TextTabs from '@/components/story/TextTabs';
 
 const jobs = [
     {
@@ -293,171 +297,210 @@ const internships = [
     }
 ];
 
+const JOB_FILTERS = ['All', 'AI Engineering', 'Engineering', 'Growth & Strategy'];
+const INTERN_TRACKS = ['All', 'AI & ML', 'AR/VR', 'Engineering', 'Creative Lab'];
+
+function Chevron({ open }: { open: boolean }) {
+    return (
+        <svg viewBox="0 0 16 16" className={`w-4 h-4 shrink-0 text-ink-soft transition-transform duration-300 ${open ? 'rotate-180' : ''}`} aria-hidden>
+            <path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+    );
+}
+
+function JobRow({ job, open, onToggle }: { job: (typeof jobs)[number]; open: boolean; onToggle: () => void }) {
+    return (
+        <div className="border-b border-line">
+            <button
+                type="button"
+                onClick={onToggle}
+                aria-expanded={open}
+                className="w-full grid grid-cols-[1fr_auto] md:grid-cols-[minmax(0,2.2fr)_1fr_1fr_1fr_auto] gap-x-6 gap-y-1 items-center py-7 text-left group"
+            >
+                <span className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-ink group-hover:text-link transition-colors">{job.title}</span>
+                <span className="md:hidden row-start-1 col-start-2"><Chevron open={open} /></span>
+                <span className="text-[15px] text-ink-soft">{job.department}</span>
+                <span className="text-[15px] text-ink-soft">{job.level}</span>
+                <span className="text-[15px] text-ink-soft">{job.location}</span>
+                <span className="hidden md:block"><Chevron open={open} /></span>
+            </button>
+            <AnimatePresence initial={false}>
+                {open && (
+                    <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                        className="overflow-hidden"
+                    >
+                        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 pb-10">
+                            <div className="lg:col-span-4">
+                                <div className="relative aspect-[4/3] rounded-[18px] overflow-hidden bg-card">
+                                    <Image src={job.image} alt="" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 400px" />
+                                </div>
+                            </div>
+                            <div className="lg:col-span-8">
+                                <p className="text-lg text-ink leading-relaxed">{job.description}</p>
+                                <h4 className="mt-7 text-sm font-semibold text-ink">Mission Brief</h4>
+                                <ul className="mt-3 border-t border-line">
+                                    {job.responsibilities.map((r) => (
+                                        <li key={r} className="py-3 border-b border-line text-[15px] text-ink-soft leading-relaxed">{r}</li>
+                                    ))}
+                                </ul>
+                                <dl className="mt-6 grid sm:grid-cols-2 gap-4 text-[15px]">
+                                    <div>
+                                        <dt className="text-ink-soft">Reports to</dt>
+                                        <dd className="font-semibold text-ink">{job.manager}</dd>
+                                    </div>
+                                    <div>
+                                        <dt className="text-ink-soft">Compensation</dt>
+                                        <dd className="font-semibold text-ink">{job.salary}</dd>
+                                    </div>
+                                </dl>
+                                <Link href="/contact" prefetch={false} className="btn-apex mt-8">Apply Node</Link>
+                            </div>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
+    );
+}
+
 export default function CareersClient() {
     const [filter, setFilter] = useState('All');
+    const [track, setTrack] = useState('All');
     const [showAllInterns, setShowAllInterns] = useState(false);
     const [selectedIntern, setSelectedIntern] = useState<number | null>(null);
-    const [selectedJob, setSelectedJob] = useState<string | null>(null);
+    const [openJob, setOpenJob] = useState<string | null>(null);
 
-    const filteredJobs = filter === 'All' ? jobs : jobs.filter(j => j.department.includes(filter));
-    const visibleInterns = showAllInterns ? internships : internships.slice(0, 6);
+    const filteredJobs = filter === 'All' ? jobs : jobs.filter((j) => j.department === filter);
+    const trackInterns = track === 'All' ? internships : internships.filter((i) => i.dept === track);
+    const visibleInterns = showAllInterns || track !== 'All' ? trackInterns : trackInterns.slice(0, 6);
 
     return (
-        <main className="bg-white min-h-screen text-slate-900 selection:bg-indigo-100 overflow-x-hidden font-sans antialiased">
-            <Navigation />
-
-            {/* Redesigned Hero - Reduced Opticality, Premium Minimalism */}
-            <section className="relative h-screen flex items-center pt-24 overflow-hidden bg-white">
-                <div className="absolute inset-0 z-0">
-                    <motion.div
-                        initial={{ opacity: 0, scale: 1.05 }}
-                        animate={{ opacity: 0.15, scale: 1 }}
-                        transition={{ duration: 3 }}
-                        className="relative w-full h-full"
-                    >
-                        <Image
-                            src="/careers-hero-new.png"
-                            alt="ApexOne Ecosystem"
-                            fill
-                            className="object-cover grayscale brightness-125 contrast-75"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-b from-white via-transparent to-white" />
-                    </motion.div>
+        <SiteShell>
+            <PageHero
+                label="Protocol Expansion 2026"
+                palette={['#a78bfa', '#22d3ee']}
+                title={<>Engineering <br /><span className="text-duo">Dominance.</span></>}
+                subtitle="ApexOne is a strategic infrastructure hub. We are curating the world's most capable creative and technical nodes."
+            >
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <a href="#open-roles" className="btn-apex">Open Protocols</a>
+                    <a href="#internships" className="btn-ghost">Neural Internships</a>
                 </div>
+            </PageHero>
 
-                <div className="container relative z-10 max-w-7xl px-4 mx-auto">
-                    <div className="grid lg:grid-cols-12 gap-12 items-center">
-                        <div className="lg:col-span-8">
-                            <motion.div
-                                initial={{ opacity: 0, x: -30 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-                                className="space-y-8"
-                            >
-                                <div className="flex items-center gap-4">
-                                    <div className="w-12 h-[2px] bg-slate-200" />
-                                    <span className="text-[10px] font-bold tracking-[0.6em] uppercase text-indigo-600">
-                                        Protocol Expansion 2026
-                                    </span>
-                                </div>
-                                <h1 className="text-7xl md:text-9xl lg:text-[10rem] font-bold tracking-tighter leading-[0.85] text-slate-950">
-                                    Engineering <br />
-                                    <span className="text-slate-300">Dominance.</span>
-                                </h1>
-                                <p className="text-xl md:text-3xl text-slate-500 max-w-2xl font-light leading-snug antialiased">
-                                    ApexOne is a strategic infrastructure hub. We are curating the world's most capable creative and technical nodes.
-                                </p>
-                                <div className="pt-8 flex flex-wrap gap-4">
-                                    <a href="#open-roles" className="px-12 py-5 bg-slate-950 text-white rounded-full font-bold uppercase tracking-widest hover:bg-indigo-600 transition-all shadow-2xl">
-                                        Open Protocols
-                                    </a>
-                                </div>
-                            </motion.div>
-                        </div>
-                    </div>
+            {/* Culture image band */}
+            <section className="tone-light pb-8">
+                <div className="shell max-w-6xl">
+                    <Reveal>
+                        <figure>
+                            <div className="relative aspect-[21/9] rounded-[20px] overflow-hidden bg-card">
+                                <Image src="/careers-hero-new.png" alt="ApexOne Ecosystem" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 1100px" />
+                            </div>
+                            <figcaption className="mt-5 text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-ink max-w-2xl">
+                                Where the world&apos;s most capable nodes build what comes next.
+                            </figcaption>
+                        </figure>
+                    </Reveal>
                 </div>
             </section>
 
-            {/* Filtered Roles Grid */}
-            <section id="open-roles" className="py-32 container mx-auto px-4">
-                <div className="max-w-7xl mx-auto space-y-16">
-                    <div className="flex flex-col md:flex-row justify-between items-start md:items-end border-b border-slate-100 pb-8 gap-8">
-                        <div>
-                            <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-slate-400 block mb-2 font-mono">01 / OPEN PROTOCOLS</span>
-                            <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-slate-950">Direct Admissions.</h2>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                            {['All', 'AI Research', 'AR/VR', 'Engineering'].map(cat => (
-                                <button
-                                    key={cat}
-                                    onClick={() => setFilter(cat)}
-                                    className={`px-6 py-3 rounded-full text-xs font-bold transition-all ${filter === cat ? 'bg-slate-950 text-white' : 'bg-slate-50 text-slate-500 hover:bg-slate-100'}`}
-                                >
-                                    {cat}
-                                </button>
-                            ))}
-                        </div>
+            {/* Chapter I — Direct Admissions */}
+            <section id="open-roles" className="tone-grey chapter scroll-mt-20">
+                <div className="shell">
+                    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+                        <ChapterHeading chapter="01" label="Open Protocols" align="left" title="Direct Admissions." />
+                        <TextTabs id="roles" label="Filter roles" options={JOB_FILTERS} value={filter} onChange={setFilter} />
                     </div>
-
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div className="mt-14 border-t-2 border-ink">
+                        <div className="hidden md:grid grid-cols-[minmax(0,2.2fr)_1fr_1fr_1fr_auto] gap-x-6 py-3 border-b border-line text-[13px] text-ink-soft">
+                            <span>Role</span><span>Team</span><span>Level</span><span>Location</span><span className="w-4" />
+                        </div>
                         {filteredJobs.map((job) => (
-                            <div key={job.id} className="group p-8 rounded-3xl bg-slate-50/50 border border-slate-100 flex flex-col justify-between hover:bg-white hover:shadow-2xl hover:border-slate-200 transition-all duration-500">
-                                <div className="space-y-6">
-                                    <div className="flex justify-between items-start">
-                                        <span className="text-[10px] font-mono font-bold tracking-widest text-indigo-600 uppercase bg-indigo-50 px-3 py-1 rounded-full">{job.department}</span>
-                                        <span className="text-[10px] font-mono text-slate-400">{job.level}</span>
-                                    </div>
-                                    <h3 className="text-2xl font-bold text-slate-950 group-hover:text-indigo-600 transition-colors">{job.title}</h3>
-                                    <p className="text-sm text-slate-500 font-light leading-relaxed">{job.description}</p>
-                                </div>
-                                <div className="pt-8 mt-8 border-t border-slate-100 flex justify-between items-center">
-                                    <span className="text-xs font-mono text-slate-400">{job.location}</span>
-                                    <a href="/contact" className="text-xs font-bold uppercase tracking-widest text-slate-950 group-hover:text-indigo-600 transition-colors">Apply Node →</a>
-                                </div>
-                            </div>
+                            <JobRow key={job.id} job={job} open={openJob === job.id} onToggle={() => setOpenJob(openJob === job.id ? null : job.id)} />
                         ))}
                     </div>
                 </div>
             </section>
 
-            {/* Internships Node */}
-            <section className="py-32 bg-slate-50/30 border-t border-slate-100">
-                <div className="container mx-auto px-4 max-w-7xl space-y-16">
-                    <div className="flex justify-between items-end border-b border-slate-200/60 pb-8">
-                        <div>
-                            <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-slate-400 block mb-2 font-mono">02 / FELLOWSHIP PROGRAM</span>
-                            <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-slate-950">Neural Internships.</h2>
+            {/* Chapter II — Neural Internships */}
+            <section id="internships" className="tone-light chapter scroll-mt-20">
+                <div className="shell">
+                    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+                        <ChapterHeading chapter="02" label="Fellowship Program" align="left" title="Neural Internships." />
+                        <TextTabs id="tracks" label="Filter internship tracks" options={INTERN_TRACKS} value={track} onChange={setTrack} />
+                    </div>
+
+                    <ul className="mt-14 grid md:grid-cols-2 lg:grid-cols-3 gap-x-10 border-t-2 border-ink">
+                        {visibleInterns.map((intern) => {
+                            const open = selectedIntern === intern.id;
+                            return (
+                                <li key={intern.id} className="py-7 border-b border-line flex flex-col">
+                                    <p className="text-[13px] text-ink-soft">
+                                        {intern.dept} · {intern.duration} · {intern.loc}
+                                    </p>
+                                    <h3 className="mt-2 text-xl font-semibold tracking-[-0.015em] text-ink">{intern.title}</h3>
+                                    <p className="mt-1 text-[15px] text-ink-soft">{intern.type} track · Managed by {intern.manager}</p>
+                                    <AnimatePresence initial={false}>
+                                        {open && (
+                                            <motion.ul
+                                                initial={{ height: 0, opacity: 0 }}
+                                                animate={{ height: 'auto', opacity: 1 }}
+                                                exit={{ height: 0, opacity: 0 }}
+                                                className="overflow-hidden mt-4 space-y-2"
+                                            >
+                                                {intern.responsibilities.map((r) => (
+                                                    <li key={r} className="text-[15px] text-ink leading-relaxed pl-4 border-l-2 border-line">{r}</li>
+                                                ))}
+                                            </motion.ul>
+                                        )}
+                                    </AnimatePresence>
+                                    <div className="mt-5 flex items-center gap-6 text-[15px]">
+                                        <button
+                                            type="button"
+                                            onClick={() => setSelectedIntern(open ? null : intern.id)}
+                                            aria-expanded={open}
+                                            className="flex items-center gap-1.5 text-ink-soft hover:text-ink"
+                                        >
+                                            {open ? 'Hide details' : 'Details'} <Chevron open={open} />
+                                        </button>
+                                        <Link href="/contact" prefetch={false} className="link-arrow">Submit Application ›</Link>
+                                    </div>
+                                </li>
+                            );
+                        })}
+                    </ul>
+
+                    {track === 'All' && (
+                        <div className="mt-10 text-center">
+                            <button type="button" onClick={() => setShowAllInterns(!showAllInterns)} className="btn-ghost">
+                                {showAllInterns ? 'Show Fewer Roles ↑' : `View All ${internships.length} Roles →`}
+                            </button>
                         </div>
-                        <button
-                            onClick={() => setShowAllInterns(!showAllInterns)}
-                            className="text-xs font-bold uppercase tracking-widest text-indigo-600 hover:text-indigo-700 transition-colors"
-                        >
-                            {showAllInterns ? 'Show Less ←' : 'View All 15 Roles →'}
-                        </button>
-                    </div>
-
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {visibleInterns.map((intern) => (
-                            <div key={intern.id} className="p-8 rounded-3xl bg-white border border-slate-100 flex flex-col justify-between hover:shadow-xl transition-all">
-                                <div className="space-y-4">
-                                    <div className="flex justify-between items-center text-[10px] font-mono text-slate-400">
-                                        <span>{intern.dept}</span>
-                                        <span>{intern.duration}</span>
-                                    </div>
-                                    <h3 className="text-xl font-bold text-slate-950">{intern.title}</h3>
-                                    <p className="text-xs text-slate-500 font-light">{intern.type} track • Managed by {intern.manager}</p>
-                                </div>
-                                <div className="pt-6 mt-6 border-t border-slate-50 flex justify-between items-center">
-                                    <span className="text-xs font-mono text-slate-400">{intern.loc}</span>
-                                    <a href="/contact" className="text-xs font-bold text-slate-950 hover:text-indigo-600 transition-colors">Submit Application →</a>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                    )}
                 </div>
             </section>
 
-            {/* Bottom CTA */}
-            <section className="py-40 bg-white text-center">
-                <div className="container max-w-5xl mx-auto px-4">
-                    <div className="space-y-16">
-                        <h2 className="text-7xl md:text-[11rem] font-black tracking-tighter leading-[0.85] text-slate-950">
+            {/* Finale */}
+            <section className="tone-dark chapter">
+                <div className="shell text-center">
+                    <Reveal>
+                        <h2 className="text-6xl sm:text-8xl md:text-[9rem] font-bold tracking-[-0.05em] leading-[0.9] text-ink">
                             Sovereign <br />
-                            <span className="text-slate-200">Expansion.</span>
+                            <span className="text-duo">Expansion.</span>
                         </h2>
-                        <p className="text-2xl text-slate-500 mt-12 max-w-4xl mx-auto font-light leading-relaxed antialiased">
+                        <p className="mt-10 text-xl sm:text-2xl text-mist max-w-3xl mx-auto">
                             Establishing the next nodes for universal intelligence.
                         </p>
-                        <div className="pt-16">
-                            <a href="/contact" className="px-20 py-8 bg-slate-950 text-white rounded-full font-bold uppercase tracking-[0.3em] text-[11px] hover:bg-indigo-600 transition-all shadow-2xl">
-                                INITIALIZE ADMISSION
-                            </a>
-                        </div>
-                    </div>
+                        <Link href="/contact" prefetch={false} className="btn-apex mt-12">
+                            Initialize Admission
+                        </Link>
+                    </Reveal>
                 </div>
             </section>
-
-            <Footer />
-        </main>
+        </SiteShell>
     );
 }
