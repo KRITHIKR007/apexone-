@@ -4,7 +4,10 @@ import Link from 'next/link';
 import { useRef, useState, type ReactNode } from 'react';
 import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'framer-motion';
 
-import SignalPath, { SIGNAL_TIMELINE } from './SignalPath';
+import MotionField from './MotionField';
+
+// Mirrors the morph windows in MotionField.
+const SIGNAL_TIMELINE = { act: [0.1, 0.33, 0.56], finale: 0.9 };
 
 const LAYERS = [
     {
@@ -91,10 +94,8 @@ export default function CoreStory() {
                     className="absolute inset-0 opacity-60 [background-image:radial-gradient(rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_60%_55%_at_50%_62%,#000_20%,transparent_100%)]"
                 />
 
-                {/* the drawing */}
-                <div className="absolute inset-x-0 top-[44vh] bottom-[8vh] md:top-[40vh] md:bottom-[5vh] flex items-center justify-center px-4 md:px-10">
-                    <SignalPath progress={scrollYProgress} className="h-full w-full max-w-[1240px]" />
-                </div>
+                {/* the motion graphic */}
+                <MotionField progress={scrollYProgress} />
 
                 <div className="relative z-[3] h-full">
                     {/* Prologue */}
@@ -121,7 +122,14 @@ export default function CoreStory() {
                                     <Stagger progress={scrollYProgress} start={s + 0.03} text={l.line} />
                                 </p>
                                 <p className="hidden md:block mt-3 text-[15px] text-[#86868b] leading-relaxed max-w-xl mx-auto">{l.body}</p>
-                                <p className="md:hidden mt-3 text-[13px] text-[#86868b]">{l.specs.join(' · ')}</p>
+                                <ul className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[12px] md:text-[13px] text-[#d2d2d7]">
+                                    {l.specs.map((sp) => (
+                                        <li key={sp} className="flex items-center gap-2">
+                                            <span className="w-1 h-1 rounded-full" style={{ background: l.accent }} />
+                                            {sp}
+                                        </li>
+                                    ))}
+                                </ul>
                             </Fade>
                         );
                     })}
